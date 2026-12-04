@@ -455,7 +455,7 @@ th {
     </div>
 
     <div class="conference-theme">
-        «Трансформация экономики и управления:
+        «Трансформация экономики и управления:<br>
         новые вызовы и перспективы»
     </div>
 
@@ -571,8 +571,13 @@ function openSection(index) {
     const page = document.getElementById("sectionPage");
 
     const title = sections[index].replace(/\s+(в|и|на|к|с|по|для|из|от|о|об|за|под|над)\s+/gi, " $1\u00A0");
-    document.getElementById("sectionTitle").textContent =
-        "«" + title + "»";
+    const titleElement = document.getElementById("sectionTitle");
+
+    if (index === 1) {
+        titleElement.innerHTML = "«" + title.replace(" в цифровой", "<br>в цифровой") + "»";
+    } else {
+        titleElement.textContent = "«" + title + "»";
+    }
 
     home.style.display = "none";
     page.style.display = "block";
