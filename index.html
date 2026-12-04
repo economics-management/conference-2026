@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>XVI Международная научно-практическая конференция</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --pink: #ed79a9;
+    --dark: #30232e;
+    --white: #ffffff;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    color: var(--white);
+    background: var(--dark);
+    overflow-x: hidden;
+}
+
+/* Фоновая фотография */
+
+.background {
+    position: fixed;
+    inset: -15px;
+    z-index: -2;
+    background:
+        url("background.png")
+        center center / cover no-repeat;
+    transform: scale(1.02);
+}
+
+.background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(36, 24, 37, 0.28);
+}
+
+/* Верхняя панель */
+
+.header {
+    min-height: 150px;
+    padding: 25px 3.5%;
+    background: rgba(39, 28, 39, 0.93);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    gap: 20px;
+    animation: fadeDown 0.8s ease both;
+}
+
+.logo {
+    width: 100%;
+    max-width: 380px;
+    max-height: 115px;
+    object-fit: contain;
+}
+
+.logo-right {
+    justify-self: end;
+}
+
+.date {
+    text-align: center;
+    font-weight: bold;
+    font-size: clamp(17px, 2vw, 27px);
+    line-height: 1.3;
+}
+
+.date span {
+    display: block;
+    font-size: clamp(21px, 2.5vw, 34px);
+}
+
+.date::after {
+    content: "";
+    display: block;
+    width: 72%;
+    height: 3px;
+    background: var(--pink);
+    margin: 12px auto 0;
+}
+
+/* Основной экран */
+
+.main {
+    width: 100%;
+    padding: 75px 3.5% 60px;
+}
+
+.conference-name {
+    font-size: clamp(24px, 3.1vw, 48px);
+    font-weight: bold;
+    line-height: 1.2;
+    width: fit-content;
+    border-bottom: 3px solid var(--pink);
+    padding-bottom: 10px;
+    animation: slideLeft 1s ease both;
+}
+
+.conference-theme {
+    font-size: clamp(30px, 4.2vw, 66px);
+    font-weight: bold;
+    line-height: 1.25;
+    margin-top: 25px;
+    max-width: 1450px;
+    animation: slideLeft 1.2s ease both;
+    animation-delay: 0.2s;
+}
+
+.choose-title {
+    text-align: center;
+    margin: 75px 0 25px;
+    font-size: clamp(23px, 2.5vw, 34px);
+    animation: fadeUp 0.9s ease both;
+    animation-delay: 0.4s;
+}
+
+.sections {
+    width: min(1050px, 90%);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 35px;
+}
+
+.section-button {
+    font-family: inherit;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 2px;
+    background: rgba(230, 220, 228, 0.42);
+    color: white;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.25s ease, color 0.25s ease,
+                transform 0.25s ease;
+    overflow: hidden;
+    animation: fadeUp 0.8s ease both;
+}
+
+.section-button:nth-child(1) { animation-delay: 0.5s; }
+.section-button:nth-child(2) { animation-delay: 0.65s; }
+.section-button:nth-child(3) { animation-delay: 0.8s; }
+.section-button:nth-child(4) { animation-delay: 0.95s; }
+
+.section-button:hover {
+    background: rgba(245, 239, 242, 0.94);
+    color: #171217;
+    transform: translateY(-2px);
+}
+
+.section-button:active {
+    transform: scale(0.98);
+}
+
+.button-stripe {
+    width: 11px;
+    align-self: stretch;
+    flex-shrink: 0;
+    background: var(--pink);
+}
+
+.button-text {
+    padding: 12px 20px;
+    font-size: clamp(22px, 2.2vw, 32px);
+    font-weight: 500;
+}
+
+
+/* Спонсоры конференции */
+.sponsors {
+    margin: 65px auto 20px;
+    text-align: center;
+    animation: fadeUp 0.9s ease both;
+    animation-delay: 1.05s;
+}
+
+.sponsors-title {
+    display: table;
+    margin: 0 auto 28px;
+    padding-bottom: 10px;
+    font-size: clamp(21px, 2.5vw, 34px);
+    font-weight: 700;
+    line-height: 1.25;
+    border-bottom: 3px solid var(--pink);
+}
+
+.sponsors-logos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 48px;
+}
+
+.sponsors-logos img {
+    display: block;
+    width: 138px;
+    height: 138px;
+    object-fit: contain;
+}
+
+/* Страница секции */
+
+.section-page {
+    display: none;
+    width: min(1400px, 93%);
+    margin: 55px auto;
+    padding-bottom: 50px;
+    animation: fadeUp 0.5s ease both;
+}
+
+.back-button {
+    border: 1px solid rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.18);
+    color: white;
+    padding: 12px 22px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-bottom: 30px;
+    transition: 0.2s;
+}
+
+.back-button:hover {
+    background: white;
+    color: #29212d;
+}
+
+.section-heading {
+    display: table;
+    max-width: 100%;
+    font-size: clamp(26px, 3vw, 42px);
+    line-height: 1.2;
+    margin-bottom: 35px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid var(--pink);
+}
+
+.block-title {
+    font-size: 25px;
+    margin: 30px 0 15px;
+}
+
+.supervisors {
+    background: rgba(255,255,255,0.18);
+    padding: 20px;
+    border-left: 5px solid var(--pink);
+    min-height: 55px;
+}
+
+.supervisors-placeholder {
+    color: rgba(255,255,255,0.75);
+}
+
+.search {
+    width: 100%;
+    max-width: 600px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.9);
+    color: #222;
+    font-size: 16px;
+    outline: none;
+}
+
+.search:focus {
+    border-color: var(--pink);
+}
+
+.table-wrap {
+    overflow-x: auto;
+    background: rgba(255,255,255,0.9);
+    color: #242024;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #d9d2d7;
+    line-height: 1.4;
+}
+
+th {
+    background: #ded4db;
+    font-weight: bold;
+}
+
+.empty-message {
+    padding: 25px;
+    text-align: center;
+    color: #51454f;
+}
+
+/* Анимации */
+
+@keyframes slideLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-100px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Мобильная версия */
+
+@media (max-width: 700px) {
+    .header {
+        padding: 18px 12px;
+        min-height: 110px;
+        gap: 8px;
+    }
+
+    .logo {
+        max-height: 70px;
+    }
+
+    .date {
+        font-size: 12px;
+    }
+
+    .date span {
+        font-size: 15px;
+    }
+
+    .main {
+        padding: 45px 18px;
+    }
+
+    .conference-theme {
+        margin-top: 20px;
+    }
+
+    .choose-title {
+        margin-top: 50px;
+    }
+
+    .sections {
+        grid-template-columns: 1fr;
+        width: 100%;
+        gap: 14px;
+    }
+
+    .section-button {
+        min-height: 62px;
+    }
+
+    .button-text {
+        font-size: 20px;
+    }
+
+    .section-page {
+        margin-top: 30px;
+    }
+
+    .sponsors {
+        margin-top: 48px;
+    }
+
+    .sponsors-logos {
+        gap: 28px;
+    }
+
+    .sponsors-logos img {
+        width: 112px;
+        height: 112px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+
+<header class="header">
+    <img class="logo"
+         src="logo-nso.png"
+         alt="Логотип НСО">
+
+    <div class="date">
+        16–18 декабря 2026
+        <span>Санкт-Петербург</span>
+    </div>
+
+    <img class="logo logo-right"
+         src="logo-finuniversity.png"
+         alt="Финансовый университет">
+</header>
+
+<!-- Главная страница -->
+
+<main class="main" id="home">
+
+    <div class="conference-name">
+        XVI Международная научно-практическая конференция
+    </div>
+
+    <div class="conference-theme">
+        «Трансформация экономики и управления:
+        новые вызовы и перспективы»
+    </div>
+
+    <h2 class="choose-title">Выберите секцию</h2>
+
+    <div class="sections">
+
+        <button class="section-button" onclick="openSection(0)">
+            <span class="button-stripe"></span>
+            <span class="button-text">Секция 1</span>
+        </button>
+
+        <button class="section-button" onclick="openSection(1)">
+            <span class="button-stripe"></span>
+            <span class="button-text">Секция 2</span>
+        </button>
+
+        <button class="section-button" onclick="openSection(2)">
+            <span class="button-stripe"></span>
+            <span class="button-text">Секция 3</span>
+        </button>
+
+        <button class="section-button" onclick="openSection(3)">
+            <span class="button-stripe"></span>
+            <span class="button-text">Секция 4</span>
+        </button>
+
+    </div>
+
+    <div class="sponsors">
+        <h2 class="sponsors-title">Спонсоры конференции:</h2>
+        <div class="sponsors-logos">
+            <img src="logo-vtb.png" alt="ВТБ">
+            <img src="logo-dodo.png" alt="Додо Пицца">
+        </div>
+    </div>
+</main>
+
+<!-- Страница выбранной секции -->
+
+<section class="section-page" id="sectionPage">
+
+    <button class="back-button" onclick="goHome()">
+        ← Назад к секциям
+    </button>
+
+    <h1 class="section-heading" id="sectionTitle"></h1>
+
+    <h2 class="block-title">Научные руководители</h2>
+
+    <div class="supervisors">
+        <span class="supervisors-placeholder">
+            Информация будет опубликована позднее.
+        </span>
+    </div>
+
+    <h2 class="block-title">Участники конференции</h2>
+
+    <input
+        class="search"
+        id="searchInput"
+        type="search"
+        placeholder="Поиск по фамилии, докладу или организации..."
+        oninput="searchParticipants()">
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>ФИО участника</th>
+                    <th>Название доклада</th>
+                    <th>Учебное заведение</th>
+                    <th>Научный руководитель</th>
+                </tr>
+            </thead>
+            <tbody id="participantTable">
+                <tr>
+                    <td colspan="5" class="empty-message">
+                        Список участников пока не опубликован.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<script>
+
+const sections = [
+    "Экономика и финансы в меняющемся мире: новые подходы и решения",
+
+    "Передовые технологические тренды и ключевые инновации в цифровой экономике",
+
+    "Менеджмент нового поколения и актуальные модели лидерства",
+
+    "Актуальные вопросы бизнеса и деловой коммуникации в цифровую эпоху (на английском языке)"
+];
+
+// Пока данные пустые.
+// Позже подключим Google Таблицы.
+
+let participants = [];
+
+let currentSection = -1;
+
+function openSection(index) {
+
+    currentSection = index;
+
+    const home = document.getElementById("home");
+    const page = document.getElementById("sectionPage");
+
+    const title = sections[index].replace(/\s+(в|и|на|к|с|по|для|из|от|о|об|за|под|над)\s+/gi, " $1\u00A0");
+    document.getElementById("sectionTitle").textContent =
+        "«" + title + "»";
+
+    home.style.display = "none";
+    page.style.display = "block";
+
+    document.getElementById("searchInput").value = "";
+
+    searchParticipants();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+function goHome() {
+
+    document.getElementById("sectionPage").style.display = "none";
+    document.getElementById("home").style.display = "block";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+function searchParticipants() {
+
+    const query = document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const filtered = participants.filter(person => {
+
+        const text = [
+            person.name,
+            person.report,
+            person.university,
+            person.supervisor
+        ].join(" ").toLowerCase();
+
+        return person.section === currentSection &&
+               text.includes(query);
+
+    });
+
+    const table = document.getElementById("participantTable");
+
+    if (filtered.length === 0) {
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty-message">
+                    Список участников пока не опубликован.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    table.innerHTML = filtered.map((person, index) => `
+        <tr>
+            <td>${index + 1}</td>
+            <td>${escapeHTML(person.name)}</td>
+            <td>${escapeHTML(person.report)}</td>
+            <td>${escapeHTML(person.university)}</td>
+            <td>${escapeHTML(person.supervisor)}</td>
+        </tr>
+    `).join("");
+
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+</script>
+
+</body>
+</html>
