@@ -217,6 +217,107 @@ body {
     object-fit: contain;
 }
 
+
+/* Общий поиск по участникам и докладам */
+.global-search-wrap {
+    width: min(760px, 90%);
+    margin: 30px auto 0;
+    position: relative;
+    z-index: 5;
+    animation: fadeUp 0.8s ease both;
+    animation-delay: 1s;
+}
+
+.global-search {
+    width: 100%;
+    padding: 16px 20px;
+    border: 1px solid rgba(255,255,255,0.55);
+    border-radius: 2px;
+    background: rgba(245, 239, 242, 0.94);
+    color: #242024;
+    font-family: inherit;
+    font-size: 19px;
+    outline: none;
+}
+
+.global-search:focus {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 2px rgba(237,121,169,0.22);
+}
+
+.global-search-results {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 340px;
+    overflow-y: auto;
+    background: rgba(48, 35, 46, 0.98);
+    border: 1px solid rgba(255,255,255,0.25);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+}
+
+.global-search-results.visible {
+    display: block;
+}
+
+.global-search-result {
+    display: block;
+    width: 100%;
+    padding: 13px 17px;
+    border: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.13);
+    background: transparent;
+    color: white;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+}
+
+.global-search-result:hover,
+.global-search-result:focus {
+    background: rgba(237,121,169,0.22);
+    outline: none;
+}
+
+.global-search-result strong {
+    display: block;
+    font-weight: 600;
+}
+
+.global-search-result small {
+    display: block;
+    margin-top: 3px;
+    color: rgba(255,255,255,0.72);
+    font-size: 0.82em;
+}
+
+.global-search-empty {
+    padding: 15px 17px;
+    color: rgba(255,255,255,0.82);
+    font-size: 15px;
+}
+
+.highlighted-participant {
+    background: rgba(237,121,169,0.32) !important;
+    color: #fff !important;
+    outline: 2px solid var(--pink);
+    outline-offset: -2px;
+    transition: background 0.3s ease;
+}
+
+@media (max-width: 700px) {
+    .global-search-wrap {
+        width: 100%;
+        margin-top: 24px;
+    }
+    .global-search {
+        font-size: 16px;
+        padding: 14px 15px;
+    }
+}
+
 /* Страница секции */
 
 .section-page {
@@ -485,6 +586,17 @@ th {
 
     </div>
 
+    <div class="global-search-wrap">
+        <input
+            class="global-search"
+            id="globalSearch"
+            type="search"
+            placeholder="Найти участника или название доклада..."
+            autocomplete="off"
+            oninput="searchAcrossConference()">
+        <div class="global-search-results" id="globalSearchResults" role="listbox"></div>
+    </div>
+
     <div class="sponsors">
         <h2 class="sponsors-title">Спонсоры конференции:</h2>
         <div class="sponsors-logos">
@@ -643,7 +755,7 @@ function searchParticipants() {
     }
 
     table.innerHTML = filtered.map((person, index) => `
-        <tr>
+        <tr data-person-index="${participants.indexOf(person)}">
             <td>${index + 1}</td>
             <td>${escapeHTML(person.name)}</td>
             <td>${escapeHTML(person.report)}</td>
@@ -652,6 +764,72 @@ function searchParticipants() {
         </tr>
     `).join("");
 
+}
+
+
+function searchAcrossConference() {
+    const input = document.getElementById("globalSearch");
+    const resultsBox = document.getElementById("globalSearchResults");
+    const query = input.value.toLowerCase().trim();
+
+    if (!query) {
+        resultsBox.classList.remove("visible");
+        resultsBox.innerHTML = "";
+        return;
+    }
+
+    if (!participants.length) {
+        resultsBox.innerHTML = '<div class="global-search-empty">Список участников пока не подключён. Он появится после интеграции Google Таблиц.</div>';
+        resultsBox.classList.add("visible");
+        return;
+    }
+
+    const matches = participants
+        .map((person, index) => ({ person, index }))
+        .filter(({ person }) => {
+            const searchable = [
+                person.name, person.report, person.university, person.supervisor
+            ].join(" ").toLowerCase();
+            return searchable.includes(query);
+        })
+        .slice(0, 30);
+
+    if (!matches.length) {
+        resultsBox.innerHTML = '<div class="global-search-empty">Ничего не найдено. Проверьте написание ФИО или названия доклада.</div>';
+        resultsBox.classList.add("visible");
+        return;
+    }
+
+    resultsBox.innerHTML = matches.map(({ person, index }) => `
+        <button class="global-search-result" type="button" onclick="goToParticipant(${index})">
+            <strong>${escapeHTML(person.name || "Участник")}</strong>
+            <small>${escapeHTML(person.report || "Название доклада не указано")} · Секция ${(Number(person.section) || 0) + 1}</small>
+        </button>
+    `).join("");
+    resultsBox.classList.add("visible");
+}
+
+function goToParticipant(participantIndex) {
+    const person = participants[participantIndex];
+    if (!person) return;
+
+    const resultsBox = document.getElementById("globalSearchResults");
+    resultsBox.classList.remove("visible");
+
+    openSection(Number(person.section));
+
+    // Wait until the section table is rendered, then scroll to and highlight the participant.
+    setTimeout(() => {
+        const row = document.querySelector(
+            `#participantTable tr[data-person-index="${participantIndex}"]`
+        );
+
+        if (row) {
+            const nameCell = row.querySelector("td:nth-child(2)");
+            if (nameCell) nameCell.classList.add("highlighted-participant");
+            row.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    }, 120);
 }
 
 function escapeHTML(value) {
