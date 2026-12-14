@@ -318,6 +318,43 @@ body {
     }
 }
 
+
+/* Информация о пленарном заседании */
+.plenary-announcement {
+    width: min(760px, 90%);
+    margin: 28px auto 0;
+    text-align: center;
+    line-height: 1.45;
+    animation: fadeUp 0.8s ease both;
+    animation-delay: 1.05s;
+}
+
+.plenary-main {
+    font-size: clamp(20px, 2.2vw, 29px);
+    font-weight: 600;
+}
+
+.plenary-room {
+    margin-top: 3px;
+    font-size: clamp(18px, 1.8vw, 23px);
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+}
+
+.plenary-details {
+    margin-top: 7px;
+    font-size: clamp(16px, 1.6vw, 20px);
+    font-weight: 400;
+    color: rgba(255,255,255,0.82);
+}
+
+@media (max-width: 700px) {
+    .plenary-announcement {
+        width: 100%;
+        margin-top: 23px;
+    }
+}
+
 /* Страница секции */
 
 .section-page {
@@ -360,10 +397,46 @@ body {
 }
 
 .supervisors {
-    background: rgba(255,255,255,0.18);
-    padding: 20px;
-    border-left: 5px solid var(--pink);
-    min-height: 55px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.supervisor-item {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0;
+}
+
+.supervisor-surname {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 7px 17px 7px 14px;
+    border-left: 10px solid var(--pink);
+    background: rgba(48, 35, 46, 0.88);
+    color: #fff;
+    font-size: 21px;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    flex-shrink: 0;
+}
+
+.supervisor-details {
+    color: rgba(255,255,255,0.94);
+    font-size: 18px;
+    line-height: 1.45;
+    font-weight: 500;
 }
 
 .supervisors-placeholder {
@@ -523,6 +596,26 @@ th {
         margin-top: 30px;
     }
 
+    .supervisors {
+        gap: 12px;
+    }
+
+    .supervisor-item {
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .supervisor-surname {
+        min-height: 42px;
+        font-size: 18px;
+        padding: 6px 12px 6px 10px;
+        border-left-width: 8px;
+    }
+
+    .supervisor-details {
+        font-size: 16px;
+    }
+
     .sponsors {
         margin-top: 48px;
     }
@@ -616,6 +709,12 @@ th {
             autocomplete="off"
             oninput="searchAcrossConference()">
         <div class="global-search-results" id="globalSearchResults" role="listbox"></div>
+    </div>
+
+    <div class="plenary-announcement">
+        <div class="plenary-main">Пленарное заседание 18 декабря в 10:00</div>
+        <div class="plenary-room">402 аудитория</div>
+        <div class="plenary-details">Подведение итогов, награждение победителей</div>
     </div>
 
     <div class="sponsors">
@@ -798,7 +897,15 @@ function renderSupervisors() {
     )];
 
     box.innerHTML = names.length
-        ? names.map(name => `<div>${escapeHTML(name)}</div>`).join("")
+        ? names.map(name => {
+            const parts = name.split(/\\s+/);
+            const surname = parts.shift() || name;
+            const details = parts.join(" ");
+            return `<div class="supervisor-item">
+                <span class="supervisor-surname">${escapeHTML(surname)}</span>
+                ${details ? `<span class="supervisor-details">${escapeHTML(details)}</span>` : ""}
+            </div>`;
+        }).join("")
         : '<span class="supervisors-placeholder">Информация будет опубликована позднее.</span>';
 }
 
