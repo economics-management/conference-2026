@@ -386,6 +386,12 @@ body {
     border-color: var(--pink);
 }
 
+.report-group-title {
+    margin-top: 38px;
+    padding-left: 12px;
+    border-left: 4px solid var(--pink);
+}
+
 .table-wrap {
     overflow-x: auto;
     background: rgba(255,255,255,0.9);
@@ -581,22 +587,22 @@ th {
 
         <button class="section-button" onclick="openSection(0)">
             <span class="button-stripe"></span>
-            <span class="button-text">Секция 1</span>
+            <span class="button-text">Секция 2</span>
         </button>
 
         <button class="section-button" onclick="openSection(1)">
             <span class="button-stripe"></span>
-            <span class="button-text">Секция 2</span>
+            <span class="button-text">Секция 3</span>
         </button>
 
         <button class="section-button" onclick="openSection(2)">
             <span class="button-stripe"></span>
-            <span class="button-text">Секция 3</span>
+            <span class="button-text">Секция 4</span>
         </button>
 
         <button class="section-button" onclick="openSection(3)">
             <span class="button-stripe"></span>
-            <span class="button-text">Секция 4</span>
+            <span class="button-text">Секция 5</span>
         </button>
 
     </div>
@@ -655,6 +661,7 @@ th {
         placeholder="Поиск по фамилии, докладу или организации..."
         oninput="searchParticipants()">
 
+    <h2 class="block-title report-group-title">Очные доклады</h2>
     <div class="table-wrap">
         <table>
             <thead>
@@ -666,12 +673,26 @@ th {
                     <th>Научный руководитель</th>
                 </tr>
             </thead>
-            <tbody id="participantTable">
+            <tbody id="onsiteParticipantTable">
+                <tr><td colspan="5" class="empty-message">Загружаем список участников...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="block-title report-group-title">Доклады онлайн</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
                 <tr>
-                    <td colspan="5" class="empty-message">
-                        Загружаем список участников...
-                    </td>
+                    <th>№</th>
+                    <th>ФИО участника</th>
+                    <th>Название доклада</th>
+                    <th>Учебное заведение</th>
+                    <th>Научный руководитель</th>
                 </tr>
+            </thead>
+            <tbody id="onlineParticipantTable">
+                <tr><td colspan="5" class="empty-message">Загружаем список участников...</td></tr>
             </tbody>
         </table>
     </div>
@@ -757,10 +778,12 @@ function loadParticipants() {
 }
 
 function showDataError() {
-    const table = document.getElementById("participantTable");
-    if (table) {
-        table.innerHTML = '<tr><td colspan="5" class="empty-message">Не удалось загрузить список участников. Попробуйте обновить страницу позже.</td></tr>';
-    }
+    ["onsiteParticipantTable", "onlineParticipantTable"].forEach(id => {
+        const table = document.getElementById(id);
+        if (table) {
+            table.innerHTML = '<tr><td colspan="5" class="empty-message">Не удалось загрузить список участников. Попробуйте обновить страницу позже.</td></tr>';
+        }
+    });
 }
 
 function renderSupervisors() {
@@ -834,7 +857,6 @@ function goHome() {
 }
 
 function searchParticipants() {
-
     const query = document
         .getElementById("searchInput")
         .value
@@ -842,7 +864,6 @@ function searchParticipants() {
         .trim();
 
     const filtered = participants.filter(person => {
-
         const text = [
             person.name,
             person.report,
@@ -850,27 +871,31 @@ function searchParticipants() {
             person.supervisor
         ].join(" ").toLowerCase();
 
-        return person.section === currentSection &&
-               text.includes(query);
-
+        return person.section === currentSection && text.includes(query);
     });
 
-    const table = document.getElementById("participantTable");
+    const onsite = filtered.filter(person => String(person.mode || "Очно").toLowerCase() !== "онлайн");
+    const online = filtered.filter(person => String(person.mode || "").toLowerCase() === "онлайн");
 
-    if (filtered.length === 0) {
+    renderParticipantGroup("onsiteParticipantTable", onsite);
+    renderParticipantGroup("onlineParticipantTable", online);
+}
 
-        table.innerHTML = `
-            <tr>
-                <td colspan="5" class="empty-message">
-                    Загружаем список участников...
-                </td>
-            </tr>
-        `;
+function renderParticipantGroup(tableId, people) {
+    const table = document.getElementById(tableId);
+    if (!table) return;
 
+    if (!dataLoaded) {
+        table.innerHTML = '<tr><td colspan="5" class="empty-message">Загружаем список участников...</td></tr>';
         return;
     }
 
-    table.innerHTML = filtered.map((person, index) => `
+    if (!people.length) {
+        table.innerHTML = '<tr><td colspan="5" class="empty-message">Докладов не найдено.</td></tr>';
+        return;
+    }
+
+    table.innerHTML = people.map((person, index) => `
         <tr class="${person.isKeynote ? "keynote-row" : ""}" data-person-index="${participants.indexOf(person)}">
             <td>${index + 1}</td>
             <td>${escapeHTML(person.name)}</td>
@@ -879,9 +904,7 @@ function searchParticipants() {
             <td>${escapeHTML(person.supervisor)}</td>
         </tr>
     `).join("");
-
 }
-
 
 function searchAcrossConference() {
     const input = document.getElementById("globalSearch");
@@ -919,7 +942,7 @@ function searchAcrossConference() {
     resultsBox.innerHTML = matches.map(({ person, index }) => `
         <button class="global-search-result" type="button" onclick="goToParticipant(${index})">
             <strong>${escapeHTML(person.name || "Участник")}</strong>
-            <small>${escapeHTML(person.report || "Название доклада не указано")} · Секция ${(Number(person.section) || 0) + 1}</small>
+            <small>${escapeHTML(person.report || "Название доклада не указано")} · Секция ${(Number(person.section) || 0) + 2}</small>
         </button>
     `).join("");
     resultsBox.classList.add("visible");
@@ -937,7 +960,7 @@ function goToParticipant(participantIndex) {
     // Wait until the section table is rendered, then scroll to and highlight the participant.
     setTimeout(() => {
         const row = document.querySelector(
-            `#participantTable tr[data-person-index="${participantIndex}"]`
+            `#sectionPage tr[data-person-index="${participantIndex}"]`
         );
 
         if (row) {
