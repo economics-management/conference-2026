@@ -618,9 +618,16 @@ th {
 
     <h2 class="block-title">Научные руководители</h2>
 
-    <div class="supervisors">
+    <div class="supervisors" id="supervisorsList">
         <span class="supervisors-placeholder">
             Информация будет опубликована позднее.
+        </span>
+    </div>
+
+    <h2 class="block-title">Подключение к секции</h2>
+    <div class="supervisors" id="connectionBlock">
+        <span class="supervisors-placeholder">
+            Ссылка на подключение появится позднее.
         </span>
     </div>
 
@@ -647,7 +654,7 @@ th {
             <tbody id="participantTable">
                 <tr>
                     <td colspan="5" class="empty-message">
-                        Список участников пока не опубликован.
+                        Загружаем список участников...
                     </td>
                 </tr>
             </tbody>
@@ -668,12 +675,104 @@ const sections = [
     "Актуальные вопросы бизнеса и деловой коммуникации в цифровую эпоху (на английском языке)"
 ];
 
-// Пока данные пустые.
-// Позже подключим Google Таблицы.
+// Источник данных — Google Таблица через Apps Script.
+const DATA_API_URL = "https://script.google.com/macros/s/AKfycbxt4M551rqjQq97TV-DUxMUJu7HINq5WrdQQ6r9nUIvRYYLPqRER_l6pjWPnRL40g/exec";
 
 let participants = [];
-
 let currentSection = -1;
+let dataLoaded = false;
+let dataLoading = false;
+
+// Здесь позже можно указать отдельные ссылки на онлайн-подключение каждой секции.
+const connectionLinks = ["", "", "", ""];
+
+function loadParticipants() {
+    if (dataLoading) return;
+    dataLoading = true;
+
+    const callbackName = "conferenceDataCallback_" + Date.now();
+    const script = document.createElement("script");
+    let finished = false;
+
+    const cleanup = () => {
+        if (finished) return;
+        finished = true;
+        dataLoading = false;
+        script.remove();
+        delete window[callbackName];
+    };
+
+    const timeout = setTimeout(() => {
+        cleanup();
+        if (!dataLoaded) showDataError();
+    }, 15000);
+
+    window[callbackName] = (data) => {
+        clearTimeout(timeout);
+        cleanup();
+
+        if (!data || !Array.isArray(data.participants)) {
+            if (!dataLoaded) showDataError();
+            return;
+        }
+
+        participants = data.participants.map(person => ({
+            ...person,
+            section: Number(person.section)
+        })).filter(person => Number.isInteger(person.section) && person.section >= 0 && person.section < 4);
+
+        dataLoaded = true;
+
+        if (currentSection >= 0) {
+            searchParticipants();
+            renderSupervisors();
+        }
+
+        searchAcrossConference();
+    };
+
+    script.onerror = () => {
+        clearTimeout(timeout);
+        cleanup();
+        if (!dataLoaded) showDataError();
+    };
+
+    script.src = DATA_API_URL + "?callback=" + callbackName + "&_=" + Date.now();
+    document.head.appendChild(script);
+}
+
+function showDataError() {
+    const table = document.getElementById("participantTable");
+    if (table) {
+        table.innerHTML = '<tr><td colspan="5" class="empty-message">Не удалось загрузить список участников. Попробуйте обновить страницу позже.</td></tr>';
+    }
+}
+
+function renderSupervisors() {
+    const box = document.getElementById("supervisorsList");
+    if (!box || currentSection < 0) return;
+
+    const names = [...new Set(
+        participants
+            .filter(person => person.section === currentSection)
+            .map(person => String(person.supervisor || "").trim())
+            .filter(name => name && name !== "-" && name !== "—")
+    )];
+
+    box.innerHTML = names.length
+        ? names.map(name => `<div>${escapeHTML(name)}</div>`).join("")
+        : '<span class="supervisors-placeholder">Информация будет опубликована позднее.</span>';
+}
+
+function renderConnectionBlock() {
+    const box = document.getElementById("connectionBlock");
+    if (!box || currentSection < 0) return;
+
+    const link = connectionLinks[currentSection];
+    box.innerHTML = link
+        ? `<a href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer" style="color: inherit;">Подключиться к секции</a>`
+        : '<span class="supervisors-placeholder">Ссылка на подключение появится позднее.</span>';
+}
 
 function openSection(index) {
 
@@ -697,6 +796,8 @@ function openSection(index) {
     document.getElementById("searchInput").value = "";
 
     searchParticipants();
+    renderSupervisors();
+    renderConnectionBlock();
 
     window.scrollTo({
         top: 0,
@@ -746,7 +847,7 @@ function searchParticipants() {
         table.innerHTML = `
             <tr>
                 <td colspan="5" class="empty-message">
-                    Список участников пока не опубликован.
+                    Загружаем список участников...
                 </td>
             </tr>
         `;
@@ -841,6 +942,10 @@ function escapeHTML(value) {
         "'": "&#39;"
     })[char]);
 }
+
+// Загружаем данные при открытии страницы и обновляем их раз в минуту.
+loadParticipants();
+setInterval(loadParticipants, 60000);
 
 </script>
 
