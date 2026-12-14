@@ -405,6 +405,21 @@ th, td {
     line-height: 1.4;
 }
 
+/* Выделение ключевых докладов фирменным розовым цветом */
+tr.keynote-row td {
+    background: rgba(237, 121, 169, 0.22);
+}
+
+tr.keynote-row td:first-child {
+    border-left: 5px solid var(--pink);
+    font-weight: 700;
+}
+
+tr.keynote-row td:nth-child(2),
+tr.keynote-row td:nth-child(3) {
+    font-weight: 600;
+}
+
 th {
     background: #ded4db;
     font-weight: bold;
@@ -856,7 +871,7 @@ function searchParticipants() {
     }
 
     table.innerHTML = filtered.map((person, index) => `
-        <tr data-person-index="${participants.indexOf(person)}">
+        <tr class="${person.isKeynote ? "keynote-row" : ""}" data-person-index="${participants.indexOf(person)}">
             <td>${index + 1}</td>
             <td>${escapeHTML(person.name)}</td>
             <td>${escapeHTML(person.report)}</td>
