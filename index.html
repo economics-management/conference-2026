@@ -386,9 +386,27 @@ body {
     max-width: 100%;
     font-size: clamp(26px, 3vw, 42px);
     line-height: 1.2;
-    margin-bottom: 35px;
-    padding-bottom: 12px;
-    border-bottom: 3px solid var(--pink);
+    margin-bottom: 10px;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+
+.section-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 0 0 24px;
+    color: rgba(255,255,255,0.88);
+    font-size: clamp(16px, 1.7vw, 21px);
+    font-weight: 500;
+}
+.section-meta .meta-divider {
+    display: inline-block;
+    height: 1.15em;
+    border-left: 3px solid var(--pink);
+    margin: 0 13px;
 }
 
 .block-title {
@@ -398,7 +416,12 @@ body {
     line-height: 1.25;
     margin: 30px 0 18px;
     padding-bottom: 7px;
-    border-bottom: 3px solid var(--pink);
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.section-page .block-title {
+    border-bottom: 0 !important;
+    padding-bottom: 0;
 }
 
 .supervisors {
@@ -782,6 +805,7 @@ th {
     </button>
 
     <h1 class="section-heading" id="sectionTitle"></h1>
+    <div class="section-meta" id="sectionMeta"></div>
 
     <h2 class="block-title">Научные руководители и модераторы</h2>
 
@@ -791,11 +815,25 @@ th {
         </span>
     </div>
 
-    <h2 class="block-title">Ключевые докладчики</h2>
-    <div class="supervisors" id="keynoteSpeakersList">
-        <span class="supervisors-placeholder">
-            Информация будет опубликована позднее.
-        </span>
+    <h2 class="block-title">Эксперты</h2>
+    <div class="supervisors" id="expertsList">
+        <span class="supervisors-placeholder">Информация будет опубликована позднее.</span>
+    </div>
+
+    <h3 class="block-title report-group-title">Ключевые доклады (очно)</h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>№</th><th>ФИО участника</th><th>Название доклада</th><th>Учебное заведение</th><th>Научный руководитель</th></tr></thead>
+            <tbody id="onsiteKeynoteTable"><tr><td colspan="5" class="empty-message">Загружаем список докладов...</td></tr></tbody>
+        </table>
+    </div>
+
+    <h3 class="block-title report-group-title">Ключевые доклады (онлайн)</h3>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>№</th><th>ФИО участника</th><th>Название доклада</th><th>Учебное заведение</th><th>Научный руководитель</th></tr></thead>
+            <tbody id="onlineKeynoteTable"><tr><td colspan="5" class="empty-message">Загружаем список докладов...</td></tr></tbody>
+        </table>
     </div>
 
     <h2 class="block-title">Подключение к секции</h2>
@@ -868,12 +906,22 @@ const sections = [
 const DATA_API_URL = "https://script.google.com/macros/s/AKfycbxt4M551rqjQq97TV-DUxMUJu7HINq5WrdQQ6r9nUIvRYYLPqRER_l6pjWPnRL40g/exec";
 
 let participants = [];
+let moderators = [];
+let experts = [];
 let currentSection = -1;
 let dataLoaded = false;
 let dataLoading = false;
 
 // Здесь позже можно указать отдельные ссылки на онлайн-подключение каждой секции.
 const connectionLinks = ["", "", "", ""];
+
+const sectionSchedules = [
+    "16 декабря · 10:30",
+    "17 декабря · 14:00",
+    "17 декабря · 11:50",
+    "16 декабря · 11:50"
+];
+const sectionAuditoriums = ["300", "200", "202", "309"];
 
 function loadParticipants() {
     if (dataLoading) return;
@@ -905,6 +953,8 @@ function loadParticipants() {
             return;
         }
 
+        moderators = Array.isArray(data.moderators) ? data.moderators : [];
+        experts = Array.isArray(data.experts) ? data.experts : [];
         participants = data.participants.map(person => ({
             ...person,
             section: Number(person.section)
@@ -915,7 +965,7 @@ function loadParticipants() {
         if (currentSection >= 0) {
             searchParticipants();
             renderSupervisors();
-            renderKeynoteSpeakers();
+            renderExperts();
         }
 
         searchAcrossConference();
@@ -932,7 +982,7 @@ function loadParticipants() {
 }
 
 function showDataError() {
-    ["onsiteParticipantTable", "onlineParticipantTable"].forEach(id => {
+    ["onsiteKeynoteTable", "onlineKeynoteTable", "onsiteParticipantTable", "onlineParticipantTable"].forEach(id => {
         const table = document.getElementById(id);
         if (table) {
             table.innerHTML = '<tr><td colspan="5" class="empty-message">Не удалось загрузить список участников. Попробуйте обновить страницу позже.</td></tr>';
@@ -940,39 +990,32 @@ function showDataError() {
     });
 }
 
-const sectionModerators = [
-    "Волкова Лидия Витальевна",
-    "Кашин Сергей Михайлович",
-    "Колесникова Виктория Юрьевна",
-    "Петрова Виолетта Владимировна"
-];
-
 function renderSupervisors() {
     const box = document.getElementById("supervisorsList");
     if (!box || currentSection < 0) return;
 
-    const moderator = sectionModerators[currentSection];
-    box.innerHTML = moderator
-        ? `<div class="supervisor-item"><span class="supervisor-surname">${escapeHTML(moderator)}</span></div>`
+    const sectionData = moderators.find(item => Number(item.section) === currentSection);
+    const names = sectionData && Array.isArray(sectionData.names) ? sectionData.names : [];
+    box.innerHTML = names.length
+        ? names.map(name => `<div class="keynote-card"><div class="keynote-name">${escapeHTML(name)}</div></div>`).join("")
         : '<span class="supervisors-placeholder">Информация будет опубликована позднее.</span>';
 }
 
-function renderKeynoteSpeakers() {
-    const box = document.getElementById("keynoteSpeakersList");
+function renderExperts() {
+    const box = document.getElementById("expertsList");
     if (!box || currentSection < 0) return;
 
-    const speakers = participants.filter(person =>
-        person.section === currentSection && person.isKeynote === true
-    );
+    const sectionData = experts.find(item => Number(item.section) === currentSection);
+    const items = sectionData && Array.isArray(sectionData.items) ? sectionData.items : [];
 
-    box.innerHTML = speakers.length
-        ? speakers.map(person => `
+    box.innerHTML = items.length
+        ? items.map(person => `
             <div class="keynote-card">
                 <div class="keynote-name">${escapeHTML(person.name || "")}</div>
-                ${person.report ? `<div class="keynote-report">${escapeHTML(person.report)}</div>` : ""}
+                ${person.position ? `<div class="keynote-report">${escapeHTML(person.position)}</div>` : ""}
             </div>
         `).join("")
-        : '<span class="supervisors-placeholder">Ключевые докладчики будут объявлены позднее.</span>';
+        : '<span class="supervisors-placeholder">Информация об экспертах будет опубликована позднее.</span>';
 }
 
 function renderConnectionBlock() {
@@ -1001,6 +1044,11 @@ function openSection(index) {
         titleElement.textContent = "«" + title + "»";
     }
 
+    const meta = document.getElementById("sectionMeta");
+    if (meta) {
+        meta.innerHTML = `${sectionSchedules[index]}<span class="meta-divider" aria-hidden="true"></span>${sectionAuditoriums[index]} аудитория`;
+    }
+
     home.style.display = "none";
     page.style.display = "block";
 
@@ -1008,7 +1056,7 @@ function openSection(index) {
 
     searchParticipants();
     renderSupervisors();
-    renderKeynoteSpeakers();
+    renderExperts();
     renderConnectionBlock();
 
     window.scrollTo({
@@ -1048,11 +1096,14 @@ function searchParticipants() {
         return person.section === currentSection && text.includes(query);
     });
 
-    const onsite = filtered.filter(person => String(person.mode || "Очно").toLowerCase() !== "онлайн");
-    const online = filtered.filter(person => String(person.mode || "").toLowerCase() === "онлайн");
+    const isOnline = person => String(person.mode || "Очно").toLowerCase() === "онлайн";
+    const keynotes = filtered.filter(person => person.isKeynote === true);
+    const regular = filtered.filter(person => person.isKeynote !== true);
 
-    renderParticipantGroup("onsiteParticipantTable", onsite);
-    renderParticipantGroup("onlineParticipantTable", online);
+    renderParticipantGroup("onsiteKeynoteTable", keynotes.filter(person => !isOnline(person)));
+    renderParticipantGroup("onlineKeynoteTable", keynotes.filter(isOnline));
+    renderParticipantGroup("onsiteParticipantTable", regular.filter(person => !isOnline(person)));
+    renderParticipantGroup("onlineParticipantTable", regular.filter(isOnline));
 }
 
 function renderParticipantGroup(tableId, people) {
