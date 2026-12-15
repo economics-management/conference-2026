@@ -505,6 +505,17 @@ body {
     color: rgba(255,255,255,0.75);
 }
 
+.connection-link {
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.connection-link:hover {
+    background: rgba(237, 121, 169, 0.22);
+    transform: translateX(3px);
+}
+
 .search {
     width: 100%;
     max-width: 600px;
@@ -807,6 +818,20 @@ th {
     <h1 class="section-heading" id="sectionTitle"></h1>
     <div class="section-meta" id="sectionMeta"></div>
 
+    <input
+        class="search"
+        id="searchInput"
+        type="search"
+        placeholder="Поиск по фамилии, докладу или организации..."
+        oninput="searchParticipants()">
+
+    <h2 class="block-title">Подключение к секции</h2>
+    <div class="supervisors" id="connectionBlock">
+        <span class="supervisors-placeholder">
+            Ссылка на подключение появится позднее.
+        </span>
+    </div>
+
     <h2 class="block-title">Научные руководители и модераторы</h2>
 
     <div class="supervisors" id="supervisorsList">
@@ -836,21 +861,7 @@ th {
         </table>
     </div>
 
-    <h2 class="block-title">Подключение к секции</h2>
-    <div class="supervisors" id="connectionBlock">
-        <span class="supervisors-placeholder">
-            Ссылка на подключение появится позднее.
-        </span>
-    </div>
-
     <h2 class="block-title">Участники конференции</h2>
-
-    <input
-        class="search"
-        id="searchInput"
-        type="search"
-        placeholder="Поиск по фамилии, докладу или организации..."
-        oninput="searchParticipants()">
 
     <h2 class="block-title report-group-title">Очные доклады</h2>
     <div class="table-wrap">
@@ -913,7 +924,12 @@ let dataLoaded = false;
 let dataLoading = false;
 
 // Здесь позже можно указать отдельные ссылки на онлайн-подключение каждой секции.
-const connectionLinks = ["", "", "", ""];
+const connectionLinks = [
+    "https://telemost.yandex.ru/j/73881755827112",
+    "https://telemost.yandex.ru/j/48408637502685",
+    "https://telemost.yandex.ru/j/92105821236434",
+    "https://telemost.yandex.ru/j/30377553770743"
+];
 
 const sectionSchedules = [
     "16 декабря · 10:30",
@@ -958,7 +974,17 @@ function loadParticipants() {
         participants = data.participants.map(person => ({
             ...person,
             section: Number(person.section)
-        })).filter(person => Number.isInteger(person.section) && person.section >= 0 && person.section < 4);
+        })).filter(person => {
+            if (!Number.isInteger(person.section) || person.section < 0 || person.section >= 4) return false;
+            const name = String(person.name || "").trim();
+            const report = String(person.report || "").trim();
+            const words = name.match(/[A-Za-zА-Яа-яЁё-]{2,}/g) || [];
+            // Дополнительная защита на стороне сайта: в таблицах могут быть только
+            // строки с похожим на ФИО именем и непустым названием доклада.
+            if (words.length < 2 || !report) return false;
+            if (/^(секция\s*\d+|место\s*\/|фио\s*участника|ключевые доклады|доклады студентов)/i.test(name)) return false;
+            return true;
+        });
 
         dataLoaded = true;
 
@@ -1024,7 +1050,7 @@ function renderConnectionBlock() {
 
     const link = connectionLinks[currentSection];
     box.innerHTML = link
-        ? `<a href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer" style="color: inherit;">Подключиться к секции</a>`
+        ? `<a class="supervisor-surname connection-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">Подключиться к секции ↗</a>`
         : '<span class="supervisors-placeholder">Ссылка на подключение появится позднее.</span>';
 }
 
