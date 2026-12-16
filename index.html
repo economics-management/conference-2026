@@ -505,6 +505,24 @@ body {
     color: rgba(255,255,255,0.75);
 }
 
+.connection-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+    width: 100%;
+}
+
+.online-start-note {
+    display: inline-block;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1.35;
+    font-weight: 600;
+    padding-bottom: 4px;
+    border-bottom: 4px solid var(--pink);
+}
+
 .connection-link {
     text-decoration: none;
     cursor: pointer;
@@ -1050,7 +1068,7 @@ function renderConnectionBlock() {
 
     const link = connectionLinks[currentSection];
     box.innerHTML = link
-        ? `<a class="supervisor-surname connection-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">Подключиться к секции ↗</a>`
+        ? `<div class="connection-row"><a class="supervisor-surname connection-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">Подключиться к секции ↗</a>${currentSection === 2 ? '<span class="online-start-note">Доклады онлайн с 13:30</span>' : ''}</div>`
         : '<span class="supervisors-placeholder">Ссылка на подключение появится позднее.</span>';
 }
 
