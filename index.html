@@ -1068,7 +1068,7 @@ function renderConnectionBlock() {
 
     const link = connectionLinks[currentSection];
     box.innerHTML = link
-        ? `<div class="connection-row"><a class="supervisor-surname connection-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">Подключиться к секции ↗</a>${currentSection === 2 ? '<span class="online-start-note">Доклады онлайн с 13:30</span>' : ''}</div>`
+        ? `<div class="connection-row"><a class="supervisor-surname connection-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">Подключиться к секции ↗</a>${currentSection === 1 ? '<span class="online-start-note">Доклады онлайн с 15:30</span>' : currentSection === 2 ? '<span class="online-start-note">Доклады онлайн с 13:30</span>' : ''}</div>`
         : '<span class="supervisors-placeholder">Ссылка на подключение появится позднее.</span>';
 }
 
